@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolio Profesional</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0f1e;
+      --bg2:       #0d1526;
+      --bg3:       #111827;
+      --card:      #131d30;
+      --card2:     #172035;
+      --blue:      #3b82f6;
+      --blue-light:#60a5fa;
+      --orange:    #f97316;
+      --green:     #22c55e;
+      --purple:    #a855f7;
+      --text:      #e2e8f0;
+      --muted:     #94a3b8;
+      --border:    rgba(255,255,255,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden; /* slides take full screen */
+    }
+
+    /* ── SLIDE SYSTEM ── */
+    .slides-wrapper {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity .5s ease, transform .5s ease;
+      pointer-events: none;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* ── NAV ARROWS ── */
+    .nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+      backdrop-filter: blur(6px);
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.16); }
+    #prev-btn { left: 22px; }
+    #next-btn { right: 22px; }
+
+    /* ── DOT INDICATORS ── */
+    .dots {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 8px;
+      z-index: 100;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      transition: background .3s, transform .3s;
+      cursor: pointer;
+    }
+    .dot.active { background: var(--blue); transform: scale(1.3); }
+
+    /* ── SHARED SLIDE COMPONENTS ── */
+    .slide-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 36px;
+      align-self: flex-start;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .slide-title i { color: var(--blue); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+    }
+    .card-orange { border-left: 4px solid var(--orange); }
+    .card-blue   { border-left: 4px solid var(--blue); }
+
+    /* ══════════════════════════════
+       SLIDE 1 — HERO
+    ══════════════════════════════ */
+    #slide-hero {
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 70%, rgba(249,115,22,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 20% 30%, rgba(59,130,246,.15) 0%, transparent 70%),
+        var(--bg);
+      text-align: center;
+    }
+    #slide-hero h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+    #slide-hero .tagline {
+      font-size: 1.3rem;
+      color: var(--blue-light);
+      font-weight: 500;
+      letter-spacing: .04em;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin-bottom: 20px;
+    }
+    #slide-hero .tagline::before,
+    #slide-hero .tagline::after {
+      content: '';
+      display: block;
+      width: 40px; height: 2px;
+      background: var(--blue-light);
+      opacity: .5;
+    }
+    #slide-hero .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      line-height: 1.6;
+      margin: 0 auto 40px;
+    }
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .hero-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform .2s, filter .2s;
+    }
+    .hero-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .btn-blue   { background: var(--blue); color: #fff; }
+    .btn-dark   { background: #1e293b; color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+
+    /* ══════════════════════════════
+       SLIDE 2 — SOBRE MÍ
+    ══════════════════════════════ */
+    #slide-about { background: var(--bg2); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 18px;
+      width: 100%;
+    }
+    .about-grid .card h3 { color: var(--blue-light); font-size: 1.1rem; margin-bottom: 12px; }
+    .bio-text { color: var(--muted); line-height: 1.7; font-size: .95rem; }
+    .bio-text strong { color: var(--text); }
+    .bio-text a { color: var(--blue-light); text-decoration: none; }
+
+    /* Soft skills */
+    .soft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .soft-item { display: flex; align-items: flex-start; gap: 10px; }
+    .soft-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; flex-shrink: 0;
+    }
+    .si-blue   { background: var(--blue);   color: #fff; }
+    .si-orange { background: var(--orange); color: #fff; }
+    .si-green  { background: var(--green);  color: #fff; }
+    .si-yellow { background: #eab308;       color: #fff; }
+    .soft-item p { font-size: .82rem; color: var(--muted); }
+    .soft-item h4 { font-size: .9rem; margin-bottom: 2px; }
+
+    /* Philosophy — orange gradient bg */
+    .philosophy-card {
+      background: linear-gradient(135deg, #1a1008 0%, #2a1a08 100%);
+      border: 1px solid rgba(249,115,22,.2);
+    }
+    .philosophy-card h3 { color: var(--orange) !important; }
+
+    /* Languages */
+    .lang-item { margin-bottom: 14px; }
+    .lang-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .9rem; }
+    .lang-row span:last-child { color: var(--blue-light); font-weight: 600; }
+    .lang-bar-bg { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .lang-bar { height: 100%; border-radius: 99px; background: var(--blue); }
+
+    /* ══════════════════════════════
+       SLIDE 3 — EXPERIENCIA
+    ══════════════════════════════ */
+    #slide-exp {
+      background: radial-gradient(ellipse 70% 60% at 90% 80%, rgba(59,130,246,.1) 0%, transparent 70%), var(--bg);
+    }
+    .exp-list { width: 100%; display: flex; flex-direction: column; gap: 20px; }
+    .exp-card { display: flex; gap: 18px; align-items: flex-start; }
+    .exp-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .ei-blue   { background: var(--blue);   color: #fff; }
+    .ei-orange { background: var(--orange); color: #fff; }
+    .exp-body { background: var(--card2); border-radius: 14px; padding: 20px 24px; flex: 1; border: 1px solid var(--border); }
+    .exp-body h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .exp-body .company { color: var(--blue-light); font-size: .88rem; margin-bottom: 12px; }
+    .exp-body .company.orange { color: var(--orange); }
+    .exp-body ul { list-style: none; }
+    .exp-body ul li {
+      color: var(--muted); font-size: .9rem; padding: 4px 0;
+    }
+    .exp-body ul li::before { content: '• '; color: var(--blue-light); }
+    .exp-body ul li strong { color: var(--text); }
+
+    /* ══════════════════════════════
+       SLIDE 4 — STACK TECNOLÓGICO
+    ══════════════════════════════ */
+    #slide-stack { background: var(--bg2); }
+
+    .stack-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 100%;
+    }
+    .stack-left { display: flex; flex-direction: column; gap: 14px; }
+
+    .skill-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; }
+    .skill-card .skill-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 600; font-size: 1rem; }
+    .skill-card .skill-header i { font-size: 1.1rem; }
+    .skill-bar-bg { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+    .skill-bar { height: 100%; border-radius: 99px; }
+    .sb-blue   { background: var(--blue); }
+    .sb-green  { background: var(--green); }
+    .sb-orange { background: var(--orange); }
+    .sb-yellow { background: #eab308; }
+    .sb-purple { background: var(--purple); }
+    .skill-desc { font-size: .8rem; color: var(--muted); }
+
+    .stack-right { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Frontend box */
+    .frontend-box {
+      background: linear-gradient(135deg, #0f1a35 0%, #1a1530 100%);
+      border: 1px solid rgba(168,85,247,.2);
+      border-radius: 14px; padding: 20px 22px;
+    }
+    .frontend-box h3 { color: var(--blue-light); font-size: 1rem; margin-bottom: 16px; font-weight: 700; }
+    .fe-skill { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .fe-badge {
+      width: 44px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 800; flex-shrink: 0;
+    }
+    .fe-html { background: var(--orange); color: #fff; }
+    .fe-css  { background: var(--blue);   color: #fff; }
+    .fe-js   { background: #eab308;       color: #000; }
+    .fe-bar-bg { flex: 1; height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .fe-bar { height: 100%; border-radius: 99px; }
+    .fe-pct { font-size: .8rem; color: var(--muted); min-width: 34px; text-align: right; }
+
+    /* Otras tecnologías */
+    .other-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+    .other-box h3 { color: var(--blue-light); font-size: 1rem; margin-bottom: 16px; font-weight: 700; }
+    .other-icons { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+    .other-icon { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: .8rem; color: var(--muted); }
+    .oi-box {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+    }
+    .oi-git    { background: var(--blue);   color: #fff; }
+    .oi-linux  { background: var(--green);  color: #fff; }
+    .oi-api    { background: var(--purple); color: #fff; }
+
+    /* ══════════════════════════════
+       SLIDE 5 — MIS CREACIONES
+    ══════════════════════════════ */
+    #slide-projects {
+      background: radial-gradient(ellipse 60% 60% at 10% 20%, rgba(59,130,246,.1) 0%, transparent 60%), var(--bg);
+    }
+    .projects-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      width: 100%;
+      height: 480px;
+    }
+
+    /* Featured project */
+    .featured-project {
+      background: linear-gradient(135deg, #1a0a3a 0%, #2a0f55 60%, #3b1a70 100%);
+      border: 1.5px solid rgba(168,85,247,.35);
+      border-radius: 18px;
+      padding: 28px;
+      display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+    }
+    .feat-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      color: #fff; font-size: .75rem; font-weight: 700;
+      padding: 6px 14px; border-radius: 999px;
+      align-self: flex-start; margin-bottom: 16px;
+    }
+    .feat-preview {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; color: rgba(255,255,255,.35);
+    }
+    .feat-preview i { font-size: 5rem; color: var(--blue-light); opacity: .6; }
+    .feat-title { font-family: 'Montserrat', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+    .feat-sub   { color: var(--blue-light); font-size: .88rem; }
+
+    /* Side projects */
+    .side-projects { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .side-card {
+      border-radius: 14px; padding: 16px 18px;
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .sc-green  { background: linear-gradient(135deg, #0a1a10 0%, #0d2418 100%); }
+    .sc-orange { background: linear-gradient(135deg, #1a0d00 0%, #271500 100%); }
+    .side-card h4 { font-size: .95rem; font-weight: 700; }
+    .side-card p  { color: var(--muted); font-size: .82rem; line-height: 1.4; }
+    .sc-icon { font-size: 1.8rem; margin-bottom: 2px; }
+    .sc-green  .sc-icon { color: var(--green); }
+    .sc-orange .sc-icon { color: var(--orange); }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: .72rem; padding: 3px 10px; border-radius: 999px; font-weight: 600;
+    }
+    .tag-green  { background: rgba(34,197,94,.15);  color: var(--green);  border: 1px solid rgba(34,197,94,.3); }
+    .tag-blue   { background: rgba(59,130,246,.15);  color: var(--blue-light);  border: 1px solid rgba(59,130,246,.3); }
+    .tag-orange { background: rgba(249,115,22,.15); color: var(--orange); border: 1px solid rgba(249,115,22,.3); }
+    .github-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #1e293b; color: var(--text);
+      font-size: .82rem; font-weight: 600;
+      padding: 8px 14px; border-radius: 8px;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background .2s;
+    }
+    .github-link:hover { background: #2d3f55; }
+
+    /* ══════════════════════════════
+       SLIDE 6 — CONTACTO
+    ══════════════════════════════ */
+    #slide-contact {
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 80%, rgba(249,115,22,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 20%, rgba(59,130,246,.12) 0%, transparent 60%),
+        var(--bg);
+      text-align: center;
+    }
+    #slide-contact .contact-sub {
+      color: var(--muted); font-size: 1rem; max-width: 520px; margin: 0 auto 36px; line-height: 1.6;
+    }
+    .contact-cards {
+      display: flex; gap: 20px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .contact-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px 36px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      min-width: 200px;
+    }
+    .contact-card i { font-size: 2rem; }
+    .cc-blue   i { color: var(--blue-light); }
+    .cc-orange i { color: var(--orange); }
+    .contact-card h3 { font-size: 1rem; font-weight: 700; }
+    .contact-card a, .contact-card span {
+      font-size: .9rem; text-decoration: none;
+    }
+    .cc-blue a   { color: var(--blue-light); }
+    .cc-orange span { color: var(--orange); }
+
+    /* QR box */
+    .qr-box {
+      background: linear-gradient(135deg, #1a0d00 0%, #2a1500 60%, #1a0a2a 100%);
+      border: 1px solid rgba(249,115,22,.2);
+      border-radius: 18px; padding: 28px 40px;
+      display: inline-flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .qr-box h3 { font-size: 1rem; font-weight: 700; }
+    .qr-placeholder {
+      width: 120px; height: 120px;
+      background: #fff; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #000; font-size: 3rem;
+    }
+    .qr-box p { font-size: .85rem; color: var(--muted); }
+
+    /* ── Responsive tweaks ── */
+    @media (max-width: 900px) {
+      .slide { padding: 40px 32px; }
+      .about-grid, .stack-layout, .projects-layout { grid-template-columns: 1fr; height: auto; }
+      .projects-layout { height: auto; }
+      body { overflow: auto; }
+      .slide { position: relative; min-height: 100vh; transform: none !important; opacity: 1 !important; pointer-events: all; display: none; }
+      .slide.active { display: flex; }
+    }
+
+    /* Entry animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .slide.active > * {
+      animation: fadeUp .5s ease both;
+    }
+    .slide.active > *:nth-child(1) { animation-delay: .05s; }
+    .slide.active > *:nth-child(2) { animation-delay: .15s; }
+    .slide.active > *:nth-child(3) { animation-delay: .25s; }
+    .slide.active > *:nth-child(4) { animation-delay: .35s; }
+
+    /* Skill bar animation */
+    .skill-bar, .lang-bar, .fe-bar {
+      width: 0;
+      transition: width 1s cubic-bezier(.4,0,.2,1);
+    }
+    .slide.active .skill-bar,
+    .slide.active .lang-bar,
+    .slide.active .fe-bar {
+      width: var(--w);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<button class="nav-btn" id="prev-btn"><i class="fa fa-chevron-left"></i></button>
+<button class="nav-btn" id="next-btn"><i class="fa fa-chevron-right"></i></button>
+<div class="dots" id="dots"></div>
+
+<div class="slides-wrapper" id="slides">
+
+  <!-- ══ SLIDE 1: HERO ══ -->
+  <section class="slide active" id="slide-hero">
+    <h1>Iván Liñán Vega</h1>
+    <p class="tagline">Software Developer &amp; Tech Maker</p>
+    <p class="subtitle">Combinando código estructurado y estrategias de marketing para crear productos digitales que destaquen.</p>
+    <div class="hero-btns">
+      <a href="https://www.linkedin.com/in/iv%C3%A1n-li%C3%B1%C3%A1n-vega-279796408/" target="_blank" class="hero-btn btn-blue"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+      <a href="https://github.com/Chori-s" target="_blank" class="hero-btn btn-dark"><i class="fab fa-github"></i> GitHub</a>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 2: SOBRE MÍ ══ -->
+  <section class="slide" id="slide-about">
+    <h2 class="slide-title"><i class="fa fa-graduation-cap"></i> Sobre Mí</h2>
+    <div class="about-grid">
+      <!-- Biografía -->
+      <div class="card">
+        <h3>Biografía</h3>
+        <p class="bio-text">
+          Técnico en <strong>Desarrollo de Aplicaciones Multiplataforma (DAM)</strong> y <strong>Bachillerato Tecnológico</strong>.
+          Con un nivel de inglés <a href="#">B2/C1</a>, combino habilidades técnicas sólidas con una visión estratégica del marketing digital.
+        </p>
+      </div>
+      <!-- Soft Skills -->
+      <div class="card">
+        <h3>Soft Skills</h3>
+        <div class="soft-grid">
+          <div class="soft-item">
+            <div class="soft-icon si-blue"><i class="fa fa-users"></i></div>
+            <div><h4>Trabajo en Equipo</h4><p>Colaboración efectiva</p></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-icon si-orange"><i class="fa fa-rocket"></i></div>
+            <div><h4>Proactividad</h4><p>Iniciativa constante</p></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-icon si-green"><i class="fa fa-lightbulb"></i></div>
+            <div><h4>Aportación de Ideas</h4><p>Pensamiento creativo</p></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-icon si-yellow"><i class="fa fa-bolt"></i></div>
+            <div><h4>Alta Energía</h4><p>Pasión por el trabajo</p></div>
+          </div>
+        </div>
+      </div>
+      <!-- Filosofía -->
+      <div class="card philosophy-card">
+        <h3>Filosofía de Trabajo</h3>
+        <p class="bio-text" style="margin-top:8px">
+          Creo en la <strong>innovación constante</strong> y en el poder de la <strong>colaboración efectiva</strong>.
+          Cada proyecto es una oportunidad para aprender y aportar valor real.
+        </p>
+      </div>
+      <!-- Idiomas -->
+      <div class="card">
+        <h3>Idiomas</h3>
+        <div style="margin-top:8px">
+          <div class="lang-item">
+            <div class="lang-row"><span>Español</span><span>Nativo</span></div>
+            <div class="lang-bar-bg"><div class="lang-bar" style="--w:100%"></div></div>
+          </div>
+          <div class="lang-item">
+            <div class="lang-row"><span>Inglés</span><span style="color:var(--blue-light)">B2/C1</span></div>
+            <div class="lang-bar-bg"><div class="lang-bar" style="--w:80%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 3: EXPERIENCIA ══ -->
+  <section class="slide" id="slide-exp">
+    <h2 class="slide-title"><i class="fa fa-briefcase"></i> Mi Experiencia</h2>
+    <div class="exp-list">
+      <div class="exp-card">
+        <div class="exp-icon ei-blue"><i class="fa fa-code"></i></div>
+        <div class="exp-body">
+          <h3>Desarrollo de Software</h3>
+          <p class="company">My Site Works • Prácticas Profesionales</p>
+          <ul>
+            <li>Inmersión completa en el <strong>entorno laboral IT</strong> profesional</li>
+            <li>Desarrollo de aplicaciones utilizando <strong>metodologías ágiles</strong></li>
+            <li>Colaboración en proyectos reales con <strong>equipos multidisciplinares</strong></li>
+            <li>Profundización en <strong>arquitecturas modernas</strong> y mejores prácticas de desarrollo</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon ei-orange"><i class="fa fa-globe"></i></div>
+        <div class="exp-body">
+          <h3>Marketing &amp; Creación de Contenido</h3>
+          <p class="company orange">Gestión Digital &amp; Estrategia</p>
+          <ul>
+            <li>Gestión diaria de <strong>estrategias de marketing digital</strong></li>
+            <li>Creación y publicación de <strong>contenido en redes sociales</strong> para aumentar engagement</li>
+            <li>Redacción técnica en <strong>blog especializado</strong> para retención y captación de audiencia</li>
+            <li>Análisis de métricas y <strong>optimización SEO</strong> para mejorar visibilidad</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 4: STACK ══ -->
+  <section class="slide" id="slide-stack">
+    <h2 class="slide-title"><i class="fa fa-terminal"></i> Stack Tecnológico</h2>
+    <div class="stack-layout">
+      <!-- Left: skills -->
+      <div class="stack-left">
+        <div class="skill-card">
+          <div class="skill-header"><i class="fa fa-database" style="color:var(--blue)"></i> Odoo</div>
+          <div class="skill-bar-bg"><div class="skill-bar sb-blue" style="--w:85%"></div></div>
+          <p class="skill-desc">Desarrollo de módulos • Personalización • ERP</p>
+        </div>
+        <div class="skill-card">
+          <div class="skill-header"><i class="fa fa-database" style="color:var(--green)"></i> SQL</div>
+          <div class="skill-bar-bg"><div class="skill-bar sb-green" style="--w:80%"></div></div>
+          <p class="skill-desc">Consultas avanzadas • Optimización • Bases de datos</p>
+        </div>
+        <div class="skill-card">
+          <div class="skill-header"><i class="fa fa-coffee" style="color:var(--orange)"></i> Java</div>
+          <div class="skill-bar-bg"><div class="skill-bar sb-orange" style="--w:72%"></div></div>
+          <p class="skill-desc">POO • Aplicaciones multiplataforma • Spring</p>
+        </div>
+        <div class="skill-card">
+          <div class="skill-header"><i class="fa fa-code" style="color:#eab308"></i> Python</div>
+          <div class="skill-bar-bg"><div class="skill-bar sb-yellow" style="--w:75%"></div></div>
+          <p class="skill-desc">Scripting • Django • Automatización</p>
+        </div>
+      </div>
+      <!-- Right: frontend + other -->
+      <div class="stack-right">
+        <div class="frontend-box">
+          <h3>Frontend Development</h3>
+          <div class="fe-skill">
+            <div class="fe-badge fe-html">HTML</div>
+            <div class="fe-bar-bg"><div class="fe-bar" style="--w:95%; background:var(--orange)"></div></div>
+            <span class="fe-pct">95%</span>
+          </div>
+          <div class="fe-skill">
+            <div class="fe-badge fe-css">CSS</div>
+            <div class="fe-bar-bg"><div class="fe-bar" style="--w:90%; background:var(--blue)"></div></div>
+            <span class="fe-pct">90%</span>
+          </div>
+          <div class="fe-skill">
+            <div class="fe-badge fe-js">JS</div>
+            <div class="fe-bar-bg"><div class="fe-bar" style="--w:85%; background:#eab308"></div></div>
+            <span class="fe-pct">85%</span>
+          </div>
+        </div>
+        <div class="other-box">
+          <h3>Otras Tecnologías</h3>
+          <div class="other-icons">
+            <div class="other-icon">
+              <div class="oi-box oi-git"><i class="fab fa-github"></i></div>
+              <span>Git</span>
+            </div>
+            <div class="other-icon">
+              <div class="oi-box oi-linux"><i class="fab fa-linux"></i></div>
+              <span>Linux</span>
+            </div>
+            <div class="other-icon">
+              <div class="oi-box oi-api"><i class="fa fa-plug"></i></div>
+              <span>REST API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 5: PROYECTOS ══ -->
+  <section class="slide" id="slide-projects">
+    <h2 class="slide-title"><i class="fa fa-rocket"></i> Mis Creaciones</h2>
+    <div class="projects-layout">
+      <!-- Featured -->
+      <div class="featured-project">
+        <div class="feat-badge"><i class="fa fa-star"></i> PROYECTO ESTRELLA</div>
+        <div class="feat-preview"><i class="fa fa-utensils"></i></div>
+        <div>
+          <div class="feat-title">EatMeApp</div>
+          <div class="feat-sub">App de gestión de alimentación · En Desarrollo</div>
+          <a href="https://github.com/Chori-s/EatMeApp" target="_blank" class="github-link" style="margin-top:12px"><i class="fab fa-github"></i> Ver en GitHub</a>
+        </div>
+      </div>
+      <!-- Side cards -->
+      <div class="side-projects">
+        <div class="side-card sc-green">
+          <div class="sc-icon"><i class="fa fa-code"></i></div>
+          <h4>Proyecto Indra</h4>
+          <p>Portal para la gestión de eventos sostenibles. Registro, inscripciones y gestión de eventos con persistencia en BD.</p>
+          <div class="tags">
+            <span class="tag tag-green">Java</span>
+            <span class="tag tag-blue">MySQL</span>
+            <span class="tag tag-blue">HTML/CSS</span>
+          </div>
+          <a href="https://github.com/Chori-s/Proyecto_Indra" target="_blank" class="github-link"><i class="fab fa-github"></i> Ver en GitHub</a>
+        </div>
+        <div class="side-card sc-orange">
+          <div class="sc-icon"><i class="fa fa-gamepad"></i></div>
+          <h4>Alien Invasion Game</h4>
+          <p>Videojuego tipo Space Invaders desarrollado en Python con Pygame. Dispara, esquiva y salva la Tierra.</p>
+          <div class="tags">
+            <span class="tag tag-orange">Python</span>
+            <span class="tag tag-blue">Pygame</span>
+          </div>
+          <a href="https://github.com/Chori-s/Allien-Invasion-Game" target="_blank" class="github-link"><i class="fab fa-github"></i> Ver en GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 6: CONTACTO ══ -->
+  <section class="slide" id="slide-contact">
+    <h2 class="slide-title" style="align-self:center"><i class="fa fa-paper-plane"></i> Contacto</h2>
+    <p class="contact-sub">¿Tienes un proyecto en mente? Me encantaría escuchar tus ideas y colaborar para hacerlas realidad.</p>
+    <div class="contact-cards">
+      <div class="contact-card cc-blue">
+        <i class="fa fa-envelope"></i>
+        <h3>Email</h3>
+        <a href="mailto:tu.email@ejemplo.com">ivaaan2acc@gmail.com</a>
+      </div>
+      <div class="contact-card cc-orange">
+        <i class="fa fa-phone"></i>
+        <h3>Teléfono</h3>
+        <span>+34 665 87 93 66</span>
+      </div>
+    </div>
+    <div class="qr-box">
+      <h3>Escanea para más info</h3>
+      <img src="qr.png" style="width:120px;height:120px;border-radius:10px;">
+      <p>Enlace a GitHub / Portfolio Web</p>
+    </div>
+  </section>
+
+</div><!-- /slides-wrapper -->
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl = document.getElementById('dots');
+  let current = 0;
+
+  // Create dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n, dir = 1) {
+    const dots = dotsEl.querySelectorAll('.dot');
+    slides[current].classList.remove('active');
+    slides[current].classList.add(dir > 0 ? 'exit-left' : 'exit-right');
+    setTimeout(() => slides[current].classList.remove('exit-left', 'exit-right'), 500);
+    dots[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  document.getElementById('next-btn').addEventListener('click', () => goTo(current + 1,  1));
+  document.getElementById('prev-btn').addEventListener('click', () => goTo(current - 1, -1));
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') goTo(current + 1,  1);
+    if (e.key === 'ArrowLeft')  goTo(current - 1, -1);
+  });
+
+  // Touch swipe
+  let tx = 0;
+  document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1, dx < 0 ? 1 : -1);
+  });
+</script>
+</body>
+</html>
