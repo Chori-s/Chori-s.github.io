@@ -434,12 +434,33 @@
 
     /* ── Responsive tweaks ── */
     @media (max-width: 900px) {
-      .slide { padding: 40px 32px; }
-      .about-grid, .stack-layout, .projects-layout { grid-template-columns: 1fr; height: auto; }
-      .projects-layout { height: auto; }
+      /* 1. Permitimos que el contenedor crezca y tenga scroll */
+      .slides-wrapper {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible; 
+      }
+      
       body { overflow: auto; }
-      .slide { position: relative; min-height: 100vh; transform: none !important; opacity: 1 !important; pointer-events: all; display: none; }
+
+      /* 2. Añadimos más padding abajo (100px) para que los puntos no tapen el texto */
+      .slide { 
+        padding: 60px 32px 100px 32px; 
+        position: relative; 
+        min-height: 100vh; 
+        transform: none !important; 
+        opacity: 1 !important; 
+        pointer-events: all; 
+        display: none; 
+      }
+      
       .slide.active { display: flex; }
+
+      /* 3. Colapsamos los grids a una sola columna */
+      .about-grid, .stack-layout, .projects-layout { 
+        grid-template-columns: 1fr; 
+        height: auto; 
+      }
     }
 
     /* Entry animations */
@@ -495,7 +516,7 @@
       <div class="card">
         <h3>Biografía</h3>
         <p class="bio-text">
-          Técnico en <strong>Desarrollo de Aplicaciones Multiplataforma (DAM)</strong> y <strong>Bachillerato Tecnológico</strong>.
+          Técnico Superior en <strong>Desarrollo de Aplicaciones Multiplataforma (DAM)</strong> y <strong>Bachillerato Tecnológico</strong>.
           Con un nivel de inglés <a href="#">B2/C1</a>, combino habilidades técnicas sólidas con una visión estratégica del marketing digital.
         </p>
       </div>
